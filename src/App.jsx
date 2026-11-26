@@ -17,6 +17,7 @@ import { useData } from './context/DataContext';
 import DonationBanner from './components/DonationBanner';
 import { siteData } from './data/mockData';
 import useGlobalModalA11y from './hooks/useGlobalModalA11y';
+import LegalPage from './pages/LegalPage';
 
 const donationBanners = {
   home: {
@@ -45,6 +46,10 @@ function getInitialUrlState() {
   try {
     const params = new URLSearchParams(window.location.search);
     const calendarDate = params.get('data');
+    const legalPage = params.get('pagina');
+
+    if (legalPage === 'termos') return { page: 'terms', calendarDate: null };
+    if (legalPage === 'privacidade') return { page: 'privacy', calendarDate: null };
 
     if (calendarDate && /^\d{4}-\d{2}-\d{2}$/.test(calendarDate)) {
       return { page: 'calendar', calendarDate };
@@ -65,15 +70,26 @@ function AppContent() {
   const initialUrlState = getInitialUrlState();
   const [activePage, setActivePage] = useState(initialUrlState.page);
   const [calendarDate, setCalendarDate] = useState(initialUrlState.calendarDate);
-  const { galleryItems, activities } = useData();
+  const { galleryItems } = useData();
 
-  // Botão "voltar" do navegador: relê o ano da URL para a galeria
+  // Botão "voltar" do navegador: restaura a página representada na URL.
   useEffect(() => {
     const handlePopState = () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('pagina') === 'galeria' || params.has('ano')) {
+        const page = params.get('pagina');
+        if (page === 'galeria' || params.has('ano')) {
           setActivePage('gallery');
+        } else if (page === 'termos') {
+          setActivePage('terms');
+        } else if (page === 'privacidade') {
+          setActivePage('privacy');
+        } else if (params.get('data') && /^\d{4}-\d{2}-\d{2}$/.test(params.get('data'))) {
+          setActivePage('calendar');
+          setCalendarDate(params.get('data'));
+        } else {
+          setActivePage('home');
+          setCalendarDate(null);
         }
       } catch {
         // Sem History API: ignora.
@@ -113,6 +129,10 @@ function AppContent() {
       if (isGallery) {
         url.searchParams.set('pagina', 'galeria');
         if (enteringGallery) url.searchParams.delete('ano');
+      } else if (page === 'terms' || page === 'privacy') {
+        url.searchParams.set('pagina', page === 'terms' ? 'termos' : 'privacidade');
+        url.searchParams.delete('ano');
+        url.hash = '';
       } else {
         url.searchParams.delete('pagina');
         url.searchParams.delete('ano');
@@ -125,7 +145,7 @@ function AppContent() {
       }
 
       // Entrar na galeria cria uma entrada no histórico para o botão "voltar".
-      if (enteringGallery) {
+      if (enteringGallery || page === 'terms' || page === 'privacy') {
         window.history.pushState({}, '', url);
       } else {
         window.history.replaceState({}, '', url);
@@ -143,13 +163,6 @@ function AppContent() {
 
     const appContainer = document.querySelector('.app-container');
     if (appContainer) appContainer.scrollTop = 0;
-  };
-
-  const handleSelectActivityFromFooter = (actId) => {
-    const act = activities.find(item => item.id === actId);
-    if (act) {
-      setSelectedActivity(act);
-    }
   };
 
   // Página de Admin ocupa a tela inteira sem header/footer
@@ -204,6 +217,10 @@ function AppContent() {
                 {activePage === 'testimonials' && (
           <TestimonialsPage />
         )}
+
+        {(activePage === 'terms' || activePage === 'privacy') && (
+          <LegalPage type={activePage} onNavigate={handleNavigate} />
+        )}
       </main>
 
       {donationBanners[activePage] && (
@@ -216,7 +233,6 @@ function AppContent() {
       {/* 4. Rodapé Global */}
       <Footer 
         onNavigatePage={handleNavigate}
-        onSelectActivity={handleSelectActivityFromFooter}
       />
 
       {/* 5. Modais Globais */}

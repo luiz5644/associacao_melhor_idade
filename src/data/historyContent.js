@@ -8,11 +8,7 @@ export const historyHighlights = [
 // Informe o caminho da foto para exibi-la ao lado do texto de criação.
 export const foundingPhoto = null;
 
-export const historyIntroImage = {
-  src: '/imagens/nossa%20historia/foto1.png',
-  alt: 'Maria Saraiva de Santiago, fundadora, em momento de fundação da associação',
-  caption: 'Maria Saraiva de Santiago, idealizadora do Projeto Melhor Idade'
-};
+export const historyIntroImage = null;
 
 export const historyMilestones = [
   {
