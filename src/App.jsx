@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DataProvider } from './context/DataContext';
 import AccessibilityWidget from './components/AccessibilityWidget';
 import Header from './components/Header';
@@ -17,6 +17,7 @@ import { useData } from './context/DataContext';
 import DonationBanner from './components/DonationBanner';
 import { siteData } from './data/mockData';
 import useGlobalModalA11y from './hooks/useGlobalModalA11y';
+import LegalPage from './pages/LegalPage';
 
 const donationBanners = {
   home: {
@@ -41,20 +42,62 @@ const donationBanners = {
   }
 };
 
-function getCalendarDateFromUrl() {
+function getInitialUrlState() {
   try {
-    const value = new URLSearchParams(window.location.search).get('data');
-    return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+    const params = new URLSearchParams(window.location.search);
+    const calendarDate = params.get('data');
+    const legalPage = params.get('pagina');
+
+    if (legalPage === 'termos') return { page: 'terms', calendarDate: null };
+    if (legalPage === 'privacidade') return { page: 'privacy', calendarDate: null };
+
+    if (calendarDate && /^\d{4}-\d{2}-\d{2}$/.test(calendarDate)) {
+      return { page: 'calendar', calendarDate };
+    }
+
+    // ?pagina=galeria ou apenas ?ano=2025 abrem a galeria (link compartilhável).
+    if (params.get('pagina') === 'galeria' || params.has('ano')) {
+      return { page: 'gallery', calendarDate: null };
+    }
+
+    return { page: 'home', calendarDate: null };
   } catch {
-    return null;
+    return { page: 'home', calendarDate: null };
   }
 }
 
 function AppContent() {
-  const initialCalendarDate = getCalendarDateFromUrl();
-  const [activePage, setActivePage] = useState(initialCalendarDate ? 'calendar' : 'home');
-  const [calendarDate, setCalendarDate] = useState(initialCalendarDate);
-  const { galleryItems, activities } = useData();
+  const initialUrlState = getInitialUrlState();
+  const [activePage, setActivePage] = useState(initialUrlState.page);
+  const [calendarDate, setCalendarDate] = useState(initialUrlState.calendarDate);
+  const { galleryItems } = useData();
+
+  // Botão "voltar" do navegador: restaura a página representada na URL.
+  useEffect(() => {
+    const handlePopState = () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const page = params.get('pagina');
+        if (page === 'galeria' || params.has('ano')) {
+          setActivePage('gallery');
+        } else if (page === 'termos') {
+          setActivePage('terms');
+        } else if (page === 'privacidade') {
+          setActivePage('privacy');
+        } else if (params.get('data') && /^\d{4}-\d{2}-\d{2}$/.test(params.get('data'))) {
+          setActivePage('calendar');
+          setCalendarDate(params.get('data'));
+        } else {
+          setActivePage('home');
+          setCalendarDate(null);
+        }
+      } catch {
+        // Sem History API: ignora.
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Modals state
   const [donationModal, setDonationModal] = useState({ isOpen: false, mode: 'pix' });
@@ -80,12 +123,33 @@ function AppContent() {
 
     try {
       const url = new URL(window.location.href);
+      const isGallery = page === 'gallery';
+      const enteringGallery = isGallery && activePage !== 'gallery';
+
+      if (isGallery) {
+        url.searchParams.set('pagina', 'galeria');
+        if (enteringGallery) url.searchParams.delete('ano');
+      } else if (page === 'terms' || page === 'privacy') {
+        url.searchParams.set('pagina', page === 'terms' ? 'termos' : 'privacidade');
+        url.searchParams.delete('ano');
+        url.hash = '';
+      } else {
+        url.searchParams.delete('pagina');
+        url.searchParams.delete('ano');
+      }
+
       if (page === 'calendar' && options?.date) {
         url.searchParams.set('data', options.date);
       } else {
         url.searchParams.delete('data');
       }
-      window.history.replaceState({}, '', url);
+
+      // Entrar na galeria cria uma entrada no histórico para o botão "voltar".
+      if (enteringGallery || page === 'terms' || page === 'privacy') {
+        window.history.pushState({}, '', url);
+      } else {
+        window.history.replaceState({}, '', url);
+      }
     } catch {
       // Ambiente sem History API: a navegação por estado continua funcionando.
     }
@@ -99,13 +163,6 @@ function AppContent() {
 
     const appContainer = document.querySelector('.app-container');
     if (appContainer) appContainer.scrollTop = 0;
-  };
-
-  const handleSelectActivityFromFooter = (actId) => {
-    const act = activities.find(item => item.id === actId);
-    if (act) {
-      setSelectedActivity(act);
-    }
   };
 
   // Página de Admin ocupa a tela inteira sem header/footer
@@ -160,6 +217,10 @@ function AppContent() {
                 {activePage === 'testimonials' && (
           <TestimonialsPage />
         )}
+
+        {(activePage === 'terms' || activePage === 'privacy') && (
+          <LegalPage type={activePage} onNavigate={handleNavigate} />
+        )}
       </main>
 
       {donationBanners[activePage] && (
@@ -172,7 +233,6 @@ function AppContent() {
       {/* 4. Rodapé Global */}
       <Footer 
         onNavigatePage={handleNavigate}
-        onSelectActivity={handleSelectActivityFromFooter}
       />
 
       {/* 5. Modais Globais */}

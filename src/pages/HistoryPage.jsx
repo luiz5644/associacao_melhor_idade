@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import SponsorsCarousel from '../components/SponsorsCarousel';
-import { foundingPhoto, historyHighlights, historyMilestones } from '../data/historyContent';
+import { foundingPhoto, historyHighlights, historyMilestones, historyIntroImage } from '../data/historyContent';
 
-const originStory = 'A Associação Qualidade de Vida Projeto Melhor Idade foi idealizada pela Sra. Maria Saraiva de Santiago, com o apoio de seu marido, Sr. Arnóbio Santiago de Freitas (in memoriam), e de um grupo de idosas que já participava de atividades de lazer e interação social. Nasceu da vontade de ampliar ações de bem-estar, socialização e valorização da pessoa idosa, com momentos de convivência, alegria e participação.';
-const foundingStory = 'A Sra. Maria Saraiva de Santiago, Presidente da Associação, e seu marido, Sr. Arnóbio Santiago de Freitas (in memoriam), elaboraram o projeto de criação da entidade e o seu Estatuto Social. Participaram também a Sra. Maria Estácio, Tesoureira, a Sra. Maria de Lourdes Nogueira e demais integrantes do grupo de idosas que ajudaram a consolidar a iniciativa.';
+const originStory = 'A Associação Qualidade de Vida foi idealizada pela Sra. Maria Saraiva de Santiago, com o apoio de seu marido, Sr. Arnóbio Santiago de Freitas (em memória), e de um grupo de idosas que já participava de atividades de lazer e interação social. Nasceu da vontade de ampliar ações de bem-estar, socialização e valorização da pessoa idosa, com momentos de convivência, alegria e participação.';
+const foundingStory = 'A Sra. Maria Saraiva de Santiago, Presidente da Associação, e seu marido, Sr. Arnóbio Santiago de Freitas (em memória), elaboraram o projeto de criação da entidade e o seu Estatuto Social. Participaram também a Sra. Maria Estácio, Tesoureira, a Sra. Maria de Lourdes Nogueira e demais integrantes do grupo de idosas que ajudaram a consolidar a iniciativa.';
 
 function Reveal({ children, className = '' }) {
   const ref = useRef(null);
@@ -28,19 +28,49 @@ function Reveal({ children, className = '' }) {
   return <div ref={ref} className={`history-reveal ${className}`}>{children}</div>;
 }
 
-function MilestoneDetails({ details }) {
+function HistoryPhoto({ image, onSelectPhoto }) {
+  if (!image) return null;
+
+  const title = image.caption || image.alt || 'Foto da trajetória da Associação';
+
+  return (
+    <div className="historia-detalhe-foto">
+      <button
+        className="history-photo-button"
+        type="button"
+        onClick={() => onSelectPhoto?.({ image: image.src, title, description: image.alt, hideCaption: true })}
+        aria-label={`Ampliar foto: ${title}`}
+      >
+        <img
+          src={image.src}
+          alt={image.alt}
+          width={image.width || 886}
+          height={image.height || 886}
+          loading="lazy"
+          decoding="async"
+        />
+        <span>Ampliar foto</span>
+      </button>
+    </div>
+  );
+}
+
+function MilestoneDetails({ details, onSelectPhoto }) {
   if (typeof details === 'string') return <p>{details}</p>;
   if (details.some(item => typeof item !== 'string')) {
-    return details.map(item => (
-      <p key={item.heading}>
-        <strong>{item.heading}: </strong>{item.text}
-      </p>
+    return details.map((item, idx) => (
+      <React.Fragment key={idx}>
+        <p>
+          <strong>{item.heading}: </strong>{item.text}
+        </p>
+        {item.image && <HistoryPhoto image={item.image} onSelectPhoto={onSelectPhoto} />}
+      </React.Fragment>
     ));
   }
   return <ul>{details.map(item => <li key={item}>{item}</li>)}</ul>;
 }
 
-function TimelineItem({ item }) {
+function TimelineItem({ item, onSelectPhoto }) {
   const [expanded, setExpanded] = useState(false);
   const itemLabel = `${item.year} — ${item.title}`;
 
@@ -50,16 +80,16 @@ function TimelineItem({ item }) {
         <div className="history-timeline-year">{item.year}</div>
         <div className="history-timeline-marker" aria-hidden="true" />
         <div className="history-timeline-card">
-          <h3>{item.title}</h3>
-          <p>{item.summary}</p>
-          {expanded && (
-            <div className="history-timeline-details">
-              <MilestoneDetails details={item.details} />
-              {item.image && (
-                <img className="history-milestone-image" src={item.image} alt={item.imageAlt || itemLabel} loading="lazy" />
-              )}
-            </div>
-          )}
+          <div className="history-card-content">
+            <h3>{item.title}</h3>
+            <p>{item.summary}</p>
+            {item.image && <HistoryPhoto image={item.image} onSelectPhoto={onSelectPhoto} />}
+            {expanded && (
+              <div className="history-timeline-details">
+                <MilestoneDetails details={item.details} onSelectPhoto={onSelectPhoto} />
+              </div>
+            )}
+          </div>
           <button
             className="history-more-btn"
             type="button"
@@ -75,7 +105,7 @@ function TimelineItem({ item }) {
   );
 }
 
-export default function HistoryPage({ onOpenSponsorModal }) {
+export default function HistoryPage({ onOpenSponsorModal, onSelectPhoto }) {
   return (
     <div className="history-page">
       <div className="container history-content">
@@ -83,7 +113,28 @@ export default function HistoryPage({ onOpenSponsorModal }) {
           <section className="history-intro" aria-labelledby="history-intro-title">
             <span className="section-tag">NOSSA TRAJETÓRIA</span>
             <h1 id="history-intro-title" className="page-title">Como começou o Projeto Melhor Idade?</h1>
-            <p>{originStory}</p>
+            <div className={`historia-intro-grid${historyIntroImage ? ' has-image' : ' is-text-only'}`}>
+              <div className="historia-intro-copy">
+                <p>{originStory}</p>
+              </div>
+              {historyIntroImage && (
+                <figure className="historia-intro-figure">
+                  <img
+                    src={historyIntroImage.src}
+                    alt={historyIntroImage.alt}
+                    width="886"
+                    height="546"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                    className="historia-intro-foto"
+                  />
+                  {historyIntroImage.caption && (
+                    <figcaption className="historia-foto-legenda">{historyIntroImage.caption}</figcaption>
+                  )}
+                </figure>
+              )}
+            </div>
           </section>
         </Reveal>
 
@@ -119,7 +170,7 @@ export default function HistoryPage({ onOpenSponsorModal }) {
             </div>
           </Reveal>
           <div className="history-timeline">
-            {historyMilestones.map(item => <TimelineItem key={`${item.year}-${item.title}`} item={item} />)}
+            {historyMilestones.map(item => <TimelineItem key={`${item.year}-${item.title}`} item={item} onSelectPhoto={onSelectPhoto} />)}
           </div>
         </section>
       </div>
