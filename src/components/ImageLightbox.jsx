@@ -40,12 +40,11 @@ export default function ImageLightbox({ photo, photosList, onClose, onSelectPhot
   if (!photo) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div className={`modal-overlay lightbox-overlay${photo.hideCaption ? ' lightbox-overlay--uncaptioned' : ''}`} onClick={onClose} role="dialog" aria-modal="true">
       <div className="lightbox-card" onClick={(e) => e.stopPropagation()}>
         <button 
-          className="modal-close-btn" 
+          className="modal-close-btn lightbox-close-btn" 
           onClick={onClose} 
-          style={{ top: '-40px', right: 0, background: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }}
           aria-label="Fechar ampliação"
         >
           <X size={24} />
@@ -75,7 +74,7 @@ export default function ImageLightbox({ photo, photosList, onClose, onSelectPhot
               }}
               aria-label="Foto anterior"
             >
-              <ChevronLeft size={24} color="#221E1C" />
+              <ChevronLeft size={24} color="#0B192C" />
             </button>
 
             <button 
@@ -99,17 +98,19 @@ export default function ImageLightbox({ photo, photosList, onClose, onSelectPhot
               }}
               aria-label="Próxima foto"
             >
-              <ChevronRight size={24} color="#221E1C" />
+              <ChevronRight size={24} color="#0B192C" />
             </button>
           </>
         )}
 
         <img src={photo.image} alt={photo.title} className="lightbox-img" />
 
-        <div className="lightbox-caption">
-          <h4 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-serif)', marginBottom: '4px' }}>{photo.title}</h4>
-          <p style={{ fontSize: '0.9rem', color: '#DFD8D3' }}>{photo.subtitle || photo.description}</p>
-        </div>
+        {!photo.hideCaption && (
+          <div className="lightbox-caption">
+            <h4 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-serif)', marginBottom: '4px' }}>{photo.title}</h4>
+            <p style={{ fontSize: '0.9rem', color: '#E2E8F0' }}>{photo.subtitle || photo.description}</p>
+          </div>
+        )}
       </div>
     </div>
   );

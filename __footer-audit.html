@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Footer audit harness</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #d7dde8; }
+    body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 8px; }
+    #label { font: 12px/1.4 monospace; color: #0f2a66; }
+    iframe { display: block; border: 1px solid #334; background: #fff; }
+  </style>
+</head>
+<body>
+  <div id="label"></div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const w = Math.max(240, Number(params.get('w') || 390));
+    const h = Math.max(320, Number(params.get('h') || 900));
+    const src = params.get('src') || '/';
+    document.getElementById('label').textContent = `iframe ${w}x${h} -> ${src}`;
+
+    const iframe = document.createElement('iframe');
+    iframe.width = String(w);
+    iframe.height = String(h);
+    iframe.id = 'audit-frame';
+    iframe.src = src;
+    document.body.appendChild(iframe);
+
+    window.__frame = iframe;
+
+    function waitForFooter(win, cb, tries = 0) {
+      const doc = win.document;
+      const footer = doc.querySelector('.site-footer');
+      if (footer && footer.getBoundingClientRect().height > 50) {
+        cb(footer);
+        return;
+      }
+      if (tries > 100) { cb(null); return; }
+      setTimeout(() => waitForFooter(win, cb, tries + 1), 100);
+    }
+
+    window.__ready = new Promise(resolve => {
+      iframe.addEventListener('load', () => {
+        waitForFooter(iframe.contentWindow, footer => {
+          // Scroll the embedded page so the footer fills the iframe viewport.
+          const win = iframe.contentWindow;
+          const doc = win.document;
+          if (footer) {
+            const target = Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
+            win.scrollTo(0, target);
+            doc.documentElement.scrollTop = target;
+            doc.body.scrollTop = target;
+          }
+          setTimeout(() => resolve(Boolean(footer)), 400);
+        });
+      });
+    });
+
+    window.__audit = function () {
+      const win = iframe.contentWindow;
+      const doc = win.document;
+      const footer = doc.querySelector('.site-footer');
+      if (!footer) return { error: 'no footer' };
+
+      const rect = el => {
+        const r = el.getBoundingClientRect();
+        return { x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), right: +r.right.toFixed(1), bottom: +r.bottom.toFixed(1) };
+      };
+      const visible = el => {
+        const s = win.getComputedStyle(el);
+        return s.display !== 'none' && s.visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+      };
+      const text = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+      const overflowing = [];
+      const tapTargets = [];
+      footer.querySelectorAll('*').forEach(el => {
+        if (!visible(el)) return;
+        if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) {
+          const s = win.getComputedStyle(el);
+          if (s.overflowX !== 'hidden' && s.textOverflow !== 'ellipsis') {
+            overflowing.push({ tag: el.tagName, cls: el.className, text: text(el).slice(0, 80), clientWidth: el.clientWidth, scrollWidth: el.scrollWidth });
+          }
+        }
+      });
+
+      const interactive = [...footer.querySelectorAll('a, button')].filter(visible).map(el => {
+        const r = rect(el);
+        return { tag: el.tagName, cls: el.className, label: text(el).slice(0, 80), href: el.getAttribute('href') || '', w: r.w, h: r.h, disabled: el.disabled === true };
+      });
+
+      const grid = footer.querySelector('.footer-grid');
+      const columns = [...grid.children].map(el => ({ cls: el.className, ...rect(el) }));
+
+      const overlaps = [];
+      for (let i = 0; i < columns.length; i++) {
+        for (let j = i + 1; j < columns.length; j++) {
+          const a = columns[i], b = columns[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+          if (ox > 1 && oy > 1) overlaps.push({ a: a.cls, b: b.cls, ox: +ox.toFixed(1), oy: +oy.toFixed(1) });
+        }
+      }
+
+      const bottom = footer.querySelector('.footer-bottom');
+      const bottomItems = bottom ? [...bottom.children].map(el => ({ tag: el.tagName, cls: el.className, text: text(el).slice(0, 80), ...rect(el), align: win.getComputedStyle(el).textAlign })) : [];
+      const bottomOverlaps = [];
+      for (let i = 0; i < bottomItems.length; i++) {
+        for (let j = i + 1; j < bottomItems.length; j++) {
+          const a = bottomItems[i], b = bottomItems[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+          if (ox > 1 && oy > 1) bottomOverlaps.push({ a: a.cls || a.tag, b: b.cls || b.tag, ox: +ox.toFixed(1), oy: +oy.toFixed(1) });
+        }
+      }
+
+      const legal = footer.querySelector('.footer-legal-links');
+      const legalLinks = legal ? [...legal.querySelectorAll('a')].map(el => ({ label: text(el), href: el.getAttribute('href'), ...rect(el) })) : [];
+
+      const styles = sel => {
+        const el = footer.querySelector(sel);
+        if (!el) return null;
+        const s = win.getComputedStyle(el);
+        return { display: s.display, fontSize: s.fontSize, lineHeight: s.lineHeight, textAlign: s.textAlign, justifyContent: s.justifyContent, overflowWrap: s.overflowWrap, wordBreak: s.wordBreak };
+      };
+
+      return {
+        viewport: { innerWidth: win.innerWidth, innerHeight: win.innerHeight, dpr: win.devicePixelRatio },
+        page: { scrollWidth: doc.documentElement.scrollWidth, clientWidth: doc.documentElement.clientWidth, horizontalOverflow: doc.documentElement.scrollWidth > doc.documentElement.clientWidth + 1 },
+        footer: { ...rect(footer), paddingBottom: win.getComputedStyle(footer).paddingBottom },
+        grid: { ...rect(grid), template: win.getComputedStyle(grid).gridTemplateColumns, gap: win.getComputedStyle(grid).gap },
+        columns,
+        columnOverlaps: overlaps,
+        overflowing,
+        interactive,
+        tooSmallTargets: interactive.filter(i => i.w < 44 || i.h < 44),
+        legalLinks,
+        bottomItems,
+        bottomOverlaps,
+        styles: {
+          brandTitle: styles('.footer-brand-title'),
+          address: styles('.footer-address'),
+          contactLink: styles('.footer-contact-link'),
+          pixKey: styles('.footer-pix-box strong'),
+          pixButton: styles('.footer-pix-button'),
+          legal: styles('.footer-legal-links'),
+          bottom: styles('.footer-bottom')
+        },
+        texts: {
+          brandTitle: text(footer.querySelector('.footer-brand-title') || {}),
+          address: text(footer.querySelector('.footer-address') || {}),
+          contacts: [...footer.querySelectorAll('.footer-contact-link')].map(text),
+          pixKey: text(footer.querySelector('.footer-pix-box strong') || {}),
+          pixButton: text(footer.querySelector('.footer-pix-button') || {}),
+          bottom: text(bottom || {})
+        }
+      };
+    };
+  </script>
+</body>
+</html>
