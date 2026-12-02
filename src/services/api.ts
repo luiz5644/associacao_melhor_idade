@@ -34,22 +34,39 @@ export function unpackList<T = any>(list: any): T[] {
   return list.map(unpackProps<T>);
 }
 
-async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+type FetchApiOptions = RequestInit & { timeoutMs?: number };
+
+async function fetchApi<T>(endpoint: string, options: FetchApiOptions = {}): Promise<T> {
   const token = localStorage.getItem('admin_token');
+  const { timeoutMs, ...fetchOptions } = options;
   
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string> || {}),
+    ...(fetchOptions.headers as Record<string, string> || {}),
   };
   
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(apiUrl(endpoint), {
-    ...options,
-    headers,
-  });
+  const controller = timeoutMs ? new AbortController() : null;
+  const timeoutId = timeoutMs ? setTimeout(() => controller?.abort(), timeoutMs) : null;
+
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(endpoint), {
+      ...fetchOptions,
+      headers,
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+  } catch (error: any) {
+    if (error?.name === 'AbortError') {
+      throw new ApiError(0, 'O servidor demorou para responder. Tente novamente.');
+    }
+    throw new ApiError(0, 'Não foi possível conectar ao servidor. Verifique sua internet.');
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
   const data = await response.json().catch(() => ({}));
 
@@ -163,6 +180,7 @@ export const adminApi = {
     return fetchApi('/admin/recuperar-senha', {
       method: 'POST',
       body: JSON.stringify({ email }),
+      timeoutMs: 30000,
     });
   },
 
@@ -170,6 +188,7 @@ export const adminApi = {
     return fetchApi('/admin/redefinir-senha', {
       method: 'POST',
       body: JSON.stringify({ token, novaSenha }),
+      timeoutMs: 30000,
     });
   },
 };
