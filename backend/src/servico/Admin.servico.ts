@@ -217,7 +217,7 @@ Este link expira em 15 minutos. Se você não solicitou a recuperação, ignore 
 
     public async redefinirSenha(token:string, novaSenha: string){
         if(!novaSenha || novaSenha.length<6){
-            throw new Error("A senha precisa ter no minimo 6 caracteres")
+            throw new Error("A senha precisa ter no mínimo 6 caracteres")
         }
         const tokenHash = createHash("sha256")
         .update(token)
@@ -225,11 +225,11 @@ Este link expira em 15 minutos. Se você não solicitou a recuperação, ignore 
 
         const registro = await this.adminDao.buscarTokenRecuperacao(tokenHash)
         if(!registro){
-            throw new Error("Token invalido ou utilizado")
+            throw new Error("O link de recuperação expirou ou já foi utilizado. Solicite uma nova recuperação.")
         }
         const admin = await this.adminDao.buscarPorId(registro.usuario_id)
         if(!admin){
-            throw new Error("Admin não encontrado")
+            throw new Error("Conta não encontrada para este link de recuperação.")
         }
 
         const senhaHash = await bcrypt.hash(novaSenha,10)

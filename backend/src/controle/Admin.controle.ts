@@ -225,6 +225,17 @@ export class AdminControle{
 
         }
         catch(error){
+            const mensagem = error instanceof Error ? error.message : "";
+            const errosDeValidacao = [
+                "A senha precisa ter no mínimo 6 caracteres",
+                "O link de recuperação expirou ou já foi utilizado. Solicite uma nova recuperação.",
+                "Conta não encontrada para este link de recuperação.",
+            ];
+
+            if (errosDeValidacao.includes(mensagem)) {
+                return res.status(400).json({ message: mensagem });
+            }
+
             logErro("Erro ao redefinir senha", error)
             return res.status(500).json({
                 message: "Erro ao solicitar redefinir senha"
