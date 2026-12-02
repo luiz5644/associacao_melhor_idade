@@ -2679,19 +2679,20 @@ export default function AdminPage({ onClose }) {
 
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            flexWrap: 'wrap', gap: '8px 12px',
             padding: '8px 14px', borderRadius: 10, marginBottom: 20,
             background: backendConnected ? '#ECFDF5' : '#FFFBEB',
             border: `1px solid ${backendConnected ? '#A7F3D0' : '#FDE68A'}`,
             fontSize: '0.82rem',
             color: backendConnected ? '#065F46' : '#92400E'
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: backendConnected ? '#10B981' : '#F59E0B' }} />
-              <span>{backendConnected ? 'Backend Conectado (Porta 3000)' : 'Backend Offline'}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: backendConnected ? '#10B981' : '#F59E0B' }} />
+              <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{backendConnected ? 'Backend Conectado (Porta 3000)' : 'Backend Offline'}</span>
             </div>
             <button
               onClick={() => checkBackendConnection(false)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: 'inherit', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'underline' }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '8px', minHeight: 44, whiteSpace: 'nowrap', flexShrink: 0, color: 'inherit', display: 'flex', alignItems: 'center', gap: 4, textDecoration: 'underline' }}
               title="Testar conexão com backend"
             >
               <RefreshCw size={12} className={backendLoading ? 'spin' : ''} />

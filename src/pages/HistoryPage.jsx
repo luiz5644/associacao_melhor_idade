@@ -122,8 +122,8 @@ export default function HistoryPage({ onOpenSponsorModal, onSelectPhoto }) {
                   <img
                     src={historyIntroImage.src}
                     alt={historyIntroImage.alt}
-                    width="886"
-                    height="546"
+                    width="1280"
+                    height="851"
                     loading="eager"
                     fetchPriority="high"
                     decoding="async"

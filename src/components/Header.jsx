@@ -103,6 +103,7 @@ export default function Header({ activePage, setActivePage, onOpenAdmin }) {
             className="admin-link-btn"
             onClick={onOpenAdmin}
             title="Acessar painel administrativo"
+            aria-label="Acessar área do administrador"
           >
             <Shield size={14} />
             <span>área do administrador</span>
@@ -137,7 +138,7 @@ export default function Header({ activePage, setActivePage, onOpenAdmin }) {
         aria-label="Menu de navegação"
       >
         <div className="mobile-nav-content" onClick={(e) => e.stopPropagation()}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+          <div className="mobile-nav-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div className="brand-link">
               <img
                 src="/imagens/logo.png"
