@@ -1,5 +1,12 @@
 // API Service Layer - Frontend Integration with Backend
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
+// Em produção (Vercel) usa o backend no Render; em desenvolvimento usa localhost.
+// Se VITE_API_URL estiver definida, ela tem prioridade.
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://associacao-melhor-idade.onrender.com'
+    : 'http://localhost:3000')
+).trim().replace(/\/+$/, '');
 
 function apiUrl(endpoint: string): string {
   if (!API_BASE) throw new ApiError(0, 'Configure VITE_API_URL para conectar ao backend.');
