@@ -22,7 +22,29 @@ import {
 } from '../services/api';
 
 const STORAGE_KEY_BRAND = 'ami_brand_info_v1';
-const EMPTY_BRAND_INFO = { ...siteData.brand, email: '', address: '', phone: '', pixKey: '' };
+const EMPTY_BRAND_INFO = {
+  ...siteData.brand,
+  email: '',
+  address: '',
+  phone: '',
+  whatsapp: '',
+  pixKey: '',
+  neighborhood: '',
+  city: '',
+  state: '',
+  zipCode: '',
+  mapsUrl: '',
+  openingHours: '',
+  instagramUrl: '',
+  facebookUrl: '',
+  youtubeUrl: '',
+  cnpj: '',
+  pixKeyType: '',
+  pixBeneficiary: '',
+  donationMessage: '',
+  mission: '',
+  since: '',
+};
 
 function normalizeBrandInfo(info, current) {
   const hasOutdatedHistory = Number(info?.since) === 2005 || /desde 2005|garagem da dona alzira/i.test(info?.mission || '');
@@ -36,7 +58,21 @@ function normalizeBrandInfo(info, current) {
     email: info.email || '',
     address: info.address || '',
     phone: info.phone || '',
+    whatsapp: info.whatsapp || '',
     pixKey: info.pixKey || '',
+    neighborhood: info.neighborhood || '',
+    city: info.city || '',
+    state: info.state || '',
+    zipCode: info.zipCode || '',
+    mapsUrl: info.mapsUrl || '',
+    openingHours: info.openingHours || '',
+    instagramUrl: info.instagramUrl || '',
+    facebookUrl: info.facebookUrl || '',
+    youtubeUrl: info.youtubeUrl || '',
+    cnpj: info.cnpj || '',
+    pixKeyType: info.pixKeyType || '',
+    pixBeneficiary: info.pixBeneficiary || '',
+    donationMessage: info.donationMessage || '',
   };
 }
 
@@ -786,8 +822,22 @@ export function DataProvider({ children }) {
         subtitle: newInfo.subtitle,
         email: newInfo.email,
         phone: newInfo.phone,
+        whatsapp: newInfo.whatsapp,
         address: newInfo.address,
         pixKey: newInfo.pixKey,
+        neighborhood: newInfo.neighborhood,
+        city: newInfo.city,
+        state: newInfo.state,
+        zipCode: newInfo.zipCode,
+        mapsUrl: newInfo.mapsUrl,
+        openingHours: newInfo.openingHours,
+        instagramUrl: newInfo.instagramUrl,
+        facebookUrl: newInfo.facebookUrl,
+        youtubeUrl: newInfo.youtubeUrl,
+        cnpj: newInfo.cnpj,
+        pixKeyType: newInfo.pixKeyType,
+        pixBeneficiary: newInfo.pixBeneficiary,
+        donationMessage: newInfo.donationMessage,
         mission: newInfo.mission,
         since: Number(newInfo.since) || undefined,
       });
