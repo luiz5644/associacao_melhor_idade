@@ -114,7 +114,7 @@ export class adminServico {
         throw new Error("FRONTEND_PUBLIC_URL/FRONTEND_URL não configurada");
     }
 
-    const link = `${frontendUrl}/redefinir-senha?token=${encodeURIComponent(token)}`;
+    const link = `${frontendUrl}/?redefinir-senha=${encodeURIComponent(token)}`;
 
     // Envia o email de recuperação
     await this.transporter.sendMail({

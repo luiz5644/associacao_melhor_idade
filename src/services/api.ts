@@ -151,6 +151,20 @@ export const adminApi = {
       method: 'DELETE',
     });
   },
+
+  solicitarRecuperacaoSenha: async (email: string): Promise<{ message: string }> => {
+    return fetchApi('/admin/recuperar-senha', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  redefinirSenha: async (token: string, novaSenha: string): Promise<{ message: string }> => {
+    return fetchApi('/admin/redefinir-senha', {
+      method: 'POST',
+      body: JSON.stringify({ token, novaSenha }),
+    });
+  },
 };
 
 export const informacoesApi = {

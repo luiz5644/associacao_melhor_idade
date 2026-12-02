@@ -2396,11 +2396,17 @@ export default function AdminPage({ onClose }) {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [submittingLogin, setSubmittingLogin] = useState(false);
-  const [authView, setAuthView] = useState('login'); // 'login' | 'forgot_password'
+  const [authView, setAuthView] = useState('login'); // 'login' | 'forgot_password' | 'reset_password'
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [recoveryError, setRecoveryError] = useState('');
   const [recoverySuccess, setRecoverySuccess] = useState(false);
   const [submittingRecovery, setSubmittingRecovery] = useState(false);
+  const [resetToken, setResetToken] = useState('');
+  const [resetSenha, setResetSenha] = useState('');
+  const [resetConfirmar, setResetConfirmar] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [resetSuccess, setResetSuccess] = useState(false);
+  const [submittingReset, setSubmittingReset] = useState(false);
 
   useEffect(() => {
     const handleSessaoExpirada = () => {
@@ -2411,6 +2417,22 @@ export default function AdminPage({ onClose }) {
 
     window.addEventListener('admin-sessao-expirada', handleSessaoExpirada);
     return () => window.removeEventListener('admin-sessao-expirada', handleSessaoExpirada);
+  }, []);
+
+  // Detecta o link de redefinição de senha (?redefinir-senha=TOKEN ou /redefinir-senha?token=TOKEN)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const isResetPath = window.location.pathname.replace(/\/+$/, '') === '/redefinir-senha';
+      const token = params.get('redefinir-senha') || (isResetPath ? params.get('token') : null);
+      if (token) {
+        setIsLoggedIn(false);
+        setResetToken(token);
+        setAuthView('reset_password');
+      }
+    } catch (_) {
+      // Sem History API: ignora.
+    }
   }, []);
 
   const handleRecoverySubmit = async (e) => {
@@ -2430,13 +2452,44 @@ export default function AdminPage({ onClose }) {
 
     setSubmittingRecovery(true);
     try {
-      // Simulação da chamada de recuperação (o backend será conectado posteriormente)
-      await new Promise(resolve => setTimeout(resolve, 800));
+      await adminApi.solicitarRecuperacaoSenha(trimmed);
       setRecoverySuccess(true);
-    } catch (_) {
-      setRecoveryError('Ocorreu um erro ao processar o pedido. Tente novamente mais tarde.');
+    } catch (err) {
+      setRecoveryError(err?.message || 'Ocorreu um erro ao processar o pedido. Tente novamente mais tarde.');
     } finally {
       setSubmittingRecovery(false);
+    }
+  };
+
+  const handleResetSubmit = async (e) => {
+    e.preventDefault();
+    setResetError('');
+
+    if (!resetSenha || resetSenha.length < 6) {
+      setResetError('A senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+    if (resetSenha !== resetConfirmar) {
+      setResetError('As senhas não coincidem.');
+      return;
+    }
+
+    setSubmittingReset(true);
+    try {
+      await adminApi.redefinirSenha(resetToken, resetSenha);
+      setResetSuccess(true);
+    } catch (err) {
+      setResetError(err?.message || 'Não foi possível redefinir a senha. O link pode ter expirado.');
+    } finally {
+      setSubmittingReset(false);
+    }
+  };
+
+  const limparLinkRedefinicao = () => {
+    try {
+      window.history.replaceState({}, '', window.location.pathname);
+    } catch (_) {
+      // Ignora.
     }
   };
   const [activeTab, setActiveTab] = useState('overview');
@@ -2558,6 +2611,123 @@ export default function AdminPage({ onClose }) {
 
   // ── Tela de Login / Recuperação de Senha ──────────────────────────
   if (!isLoggedIn) {
+    if (authView === 'reset_password') {
+      return (
+        <div className="admin-page auth-page">
+          <div className="auth-card">
+            {resetSuccess ? (
+              <div>
+                <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                  <div className="auth-success-icon">
+                    <CheckCircle size={36} color="#fff" />
+                  </div>
+                  <h1 className="auth-success-title">Senha Redefinida!</h1>
+                  <p className="auth-success-text">
+                    Sua senha foi alterada com sucesso. Agora você pode entrar com a nova senha.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary auth-button"
+                  onClick={() => {
+                    setAuthView('login');
+                    setResetSuccess(false);
+                    setResetSenha('');
+                    setResetConfirmar('');
+                    setResetToken('');
+                    limparLinkRedefinicao();
+                  }}
+                >
+                  <ArrowLeft size={18} />
+                  <span>Ir para o Login</span>
+                </button>
+              </div>
+            ) : (
+              <div>
+                <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                  <div className="auth-icon">
+                    <KeyRound size={30} color="#fff" />
+                  </div>
+                  <h1 className="auth-title">Nova Senha</h1>
+                  <p className="auth-subtitle">
+                    Escolha uma nova senha para sua conta de administrador.
+                  </p>
+                </div>
+
+                <form onSubmit={handleResetSubmit}>
+                  <div className="auth-form-group">
+                    <label className="form-label" htmlFor="admin-reset-senha">Nova Senha</label>
+                    <div className="auth-input-wrapper">
+                      <input
+                        id="admin-reset-senha"
+                        className="form-input"
+                        type="password"
+                        placeholder="Mínimo 6 caracteres"
+                        value={resetSenha}
+                        onChange={e => { setResetSenha(e.target.value); setResetError(''); }}
+                        autoComplete="new-password"
+                        required
+                        autoFocus
+                      />
+                      <KeyRound size={18} color="var(--text-subtle, #475569)" />
+                    </div>
+                  </div>
+
+                  <div className="auth-form-group">
+                    <label className="form-label" htmlFor="admin-reset-confirmar">Confirmar Nova Senha</label>
+                    <div className="auth-input-wrapper">
+                      <input
+                        id="admin-reset-confirmar"
+                        className="form-input"
+                        type="password"
+                        placeholder="Repita a nova senha"
+                        value={resetConfirmar}
+                        onChange={e => { setResetConfirmar(e.target.value); setResetError(''); }}
+                        autoComplete="new-password"
+                        required
+                      />
+                      <KeyRound size={18} color="var(--text-subtle, #475569)" />
+                    </div>
+                  </div>
+
+                  {resetError && (
+                    <div className="auth-error">
+                      <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+                      <span>{resetError}</span>
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="btn btn-primary auth-button"
+                    disabled={submittingReset}
+                  >
+                    {submittingReset ? 'Salvando...' : 'Redefinir Senha'}
+                  </button>
+                </form>
+
+                <div className="auth-divider">
+                  <button
+                    type="button"
+                    className="auth-link"
+                    onClick={() => {
+                      setAuthView('login');
+                      setResetError('');
+                      limparLinkRedefinicao();
+                    }}
+                  >
+                    <ArrowLeft size={16} />
+                    <span>Voltar para o Login</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     if (authView === 'forgot_password') {
       return (
         <div className="admin-page auth-page">
