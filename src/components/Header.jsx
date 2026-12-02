@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X, Shield } from 'lucide-react';
-import { useData } from '../context/DataContext';
 
 export default function Header({ activePage, setActivePage, onOpenAdmin }) {
-  const { brandInfo } = useData();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const drawerRef = useRef(null);
   const menuButtonRef = useRef(null);
@@ -75,14 +73,14 @@ export default function Header({ activePage, setActivePage, onOpenAdmin }) {
         >
           <img
             src="/imagens/logo.png"
-            alt="Qualidade de Vida – Associação Comunitária"
+            alt="Logo da Associação Qualidade de Vida"
             className="brand-badge"
             width="44"
             height="44"
           />
           <div className="brand-text-wrap">
-            <span className="brand-title">{brandInfo.name}</span>
-            <span className="brand-subtitle">{brandInfo.subtitle}</span>
+            <span className="brand-title">Qualidade de Vida</span>
+            <span className="brand-subtitle">ASSOCIAÇÃO COMUNITÁRIA</span>
           </div>
         </a>
 
@@ -143,11 +141,11 @@ export default function Header({ activePage, setActivePage, onOpenAdmin }) {
             <div className="brand-link">
               <img
                 src="/imagens/logo.png"
-                alt="Qualidade de Vida – Associação Comunitária"
+                alt="Logo da Associação Qualidade de Vida"
                 className="brand-badge"
                 style={{ width: '36px', height: '36px' }}
               />
-              <span className="brand-title" style={{ fontSize: '1.1rem' }}>{brandInfo.name}</span>
+              <span className="brand-title" style={{ fontSize: '1.1rem' }}>Qualidade de Vida</span>
             </div>
             <button 
               onClick={() => setMobileMenuOpen(false)}

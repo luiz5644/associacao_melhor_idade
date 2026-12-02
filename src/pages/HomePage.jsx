@@ -257,7 +257,7 @@ export default function HomePage({ onNavigate, onSelectPhoto }) {
             <div className="history-teaser-img-wrap">
               <img 
                 src={home.historyTeaser.image} 
-                alt="Maria Saraiva de Santiago, fundadora da Associação, ao lado da equipe inicial em momento de fundação" 
+                alt="Sra. Maria Saraiva de Santiago, fundadora da Associação, ao lado da equipe inicial em momento de fundação"
                 className="history-teaser-img" 
                 width="770"
                 height="1011"

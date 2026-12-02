@@ -71,7 +71,7 @@ export default function DonationModal({ isOpen, onClose, mode = 'pix' }) {
                 <Building2 size={20} color="#C9006E" />
                 <span style={{ fontWeight: 700, fontSize: '0.85rem', textTransform: 'uppercase', color: '#C9006E' }}>Parceria & Patrocínio</span>
               </div>
-              <h3 className="modal-title">Sua Empresa Apoiando a Qualidade de Vida</h3>
+              <h3 className="modal-title">Sua Empresa Apoiando a Associação Qualidade de Vida</h3>
               <p className="modal-subtitle">
                 Faça sua marca aparecer com destaque no carrossel da página inicial e apoie diretamente as oficinas, refeições e passeios dos idosos.
               </p>
@@ -128,7 +128,7 @@ export default function DonationModal({ isOpen, onClose, mode = 'pix' }) {
             {/* Box PIX */}
             <div className="pix-box">
               <QrCode size={44} color="#0F2A66" style={{ margin: '0 auto 8px' }} />
-              <h4 style={{ fontSize: '1.05rem', marginBottom: '4px' }}>Chave PIX Oficial (E-mail)</h4>
+              <h4 style={{ fontSize: '1.05rem', marginBottom: '4px' }}>Chave PIX Oficial (CNPJ)</h4>
               <p style={{ fontSize: '0.92rem', color: '#475569', marginBottom: 12 }}>
                 Abra o aplicativo do seu banco, escolha PIX e transfira qualquer valor com amor:
               </p>
@@ -162,11 +162,6 @@ export default function DonationModal({ isOpen, onClose, mode = 'pix' }) {
             </div>
 
             <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-              <div style={{ flex: 1, background: '#F7F9FB', padding: '12px 14px', borderRadius: '10px', fontSize: '0.9rem', color: '#475569', border: '1px solid #E2E8F0' }}>
-                <strong>Associação Comunitária Qualidade de Vida</strong><br />
-                CNPJ: 12.345.678/0001-90<br />
-                Banco Comunitário (001) | Agência: 1234 | C/C: 56789-0
-              </div>
               {cleanPhone && <a
                 href={whatsappUrl}
                 target="_blank"

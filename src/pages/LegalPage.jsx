@@ -6,7 +6,7 @@ const UPDATED_AT = '26 de novembro de 2026';
 const documents = {
   terms: {
     title: 'Termos de Uso',
-    intro: 'Estes Termos explicam as regras para acessar e utilizar o site institucional da Associação Comunitária Qualidade de Vida.',
+    intro: 'Estes Termos explicam as regras para acessar e utilizar o site institucional da Associação Qualidade de Vida.',
     topics: [
       {
         title: '1. Sobre o site',
@@ -74,12 +74,12 @@ const documents = {
   },
   privacy: {
     title: 'Política de Privacidade',
-    intro: 'Esta Política descreve como a Associação Comunitária Qualidade de Vida trata dados pessoais em conexão com o site institucional, em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).',
+    intro: 'Esta Política descreve como a Associação Qualidade de Vida trata dados pessoais em conexão com o site institucional, em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).',
     topics: [
       {
         title: '1. Quem é responsável pelos dados',
         paragraphs: [
-          `A controladora dos dados tratados conforme esta Política é a Associação Comunitária Qualidade de Vida, de Tabuleiro do Norte, Ceará. Para assuntos de privacidade, utilize ${EMAIL}.`
+          `A controladora dos dados tratados conforme esta Política é a Associação Qualidade de Vida, de Tabuleiro do Norte, Ceará. Para assuntos de privacidade, utilize ${EMAIL}.`
         ]
       },
       {
@@ -178,7 +178,7 @@ export default function LegalPage({ type = 'terms', onNavigate }) {
         <h1 className="legal-page-title">{document.title}</h1>
         <p className="legal-page-intro">{document.intro}</p>
         <p className="legal-page-meta">
-          Associação Comunitária Qualidade de Vida · Tabuleiro do Norte, CE
+          Associação Qualidade de Vida · Tabuleiro do Norte, CE
         </p>
         <p className="legal-page-meta">
           Última atualização: {UPDATED_AT} · Contato: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>

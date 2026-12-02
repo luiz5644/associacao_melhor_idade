@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { adminApi, uploadApi, resolveImageUrl, toStoredUrl } from '../services/api';
+import { siteData } from '../data/mockData';
 import CadastroAdminPage from './CadastroAdminPage';
 import { validateCPF, validateAdminPassword } from '../utils/adminValidation';
 import DateField, { validateDateValue, MONTHS } from '../components/DateField';
@@ -2140,8 +2141,8 @@ function TabSettings() {
     setForm({
       ...brandInfo,
       ...(brandInfoHasRecord ? {} : (legacyBrandInfo || {})),
-      name: brandInfo.name || 'Qualidade de Vida',
-      subtitle: brandInfo.subtitle || '',
+      name: siteData.brand.name,
+      subtitle: siteData.brand.subtitle,
       mission: brandInfo.mission || '',
       since: brandInfo.since || '',
     });
@@ -2195,8 +2196,8 @@ function TabSettings() {
           <FieldError>{errors.address}</FieldError>
         </div>
         <div className="form-group">
-          <label className="form-label">Chave PIX para Doações</label>
-          <input data-field="pixKey" className="form-input" type="text" value={form.pixKey || ''} onChange={e => {setField('pixKey', e.target.value); setErrors(p => ({...p,pixKey:''}));}} />
+          <label className="form-label">Chave PIX (CNPJ) para Doações</label>
+          <input data-field="pixKey" className="form-input" type="text" placeholder="00.000.000/0000-00" value={form.pixKey || ''} onChange={e => {setField('pixKey', e.target.value); setErrors(p => ({...p,pixKey:''}));}} />
           <FieldError>{errors.pixKey}</FieldError>
         </div>
         <button type="submit" className="btn btn-primary" disabled={saving}>
@@ -2860,13 +2861,13 @@ export default function AdminPage({ onClose }) {
                                                         <div className="admin-mobile-drawer-brand">
                                                           <img
                                                             src="/imagens/logo.png"
-                                                            alt="Qualidade de Vida – Associação Comunitária"
+                                                            alt="Logo da Associação Qualidade de Vida"
                                                             className="admin-mobile-drawer-brand-badge"
                                                             width="36"
                                                             height="36"
                                                           />
                                                           <div className="admin-mobile-drawer-brand-text">
-                                                            <span className="admin-mobile-drawer-brand-title">Qualidade de Vida</span>
+                                                            <span className="admin-mobile-drawer-brand-title">Associação Qualidade de Vida</span>
                                                             <span className="admin-mobile-drawer-brand-subtitle">PAINEL ADMINISTRATIVO</span>
                                                           </div>
                                                         </div>

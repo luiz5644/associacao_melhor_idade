@@ -318,6 +318,15 @@ h1, h2, h3, h4, .font-serif {
   line-height: 1.55;
 }
 
+/* Mantém um respiro consistente entre títulos e seus textos de apoio. */
+.page-title + .page-subtitle {
+  margin-top: 20px;
+}
+
+.legal-page-title + .legal-page-intro {
+  margin-top: 20px;
+}
+
 /* Botões */
 .btn {
   display: inline-flex;
@@ -398,11 +407,20 @@ h1, h2, h3, h4, .font-serif {
   height: 84px;
 }
 
+.site-header .nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
 .brand-link {
   display: flex;
   align-items: center;
   gap: 12px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .brand-badge {
@@ -419,6 +437,7 @@ h1, h2, h3, h4, .font-serif {
 .brand-text-wrap {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-title {
@@ -523,7 +542,7 @@ h1, h2, h3, h4, .font-serif {
    TELA 1: INÍCIO (HOME)
    ========================================================= */
 .hero-section {
-  padding: 40px 0 60px;
+  padding: 48px 0 60px;
 }
 
 .hero-grid {
@@ -1024,7 +1043,7 @@ h1, h2, h3, h4, .font-serif {
 .history-teaser-title {
   font-size: clamp(2rem, 3vw, 2.6rem);
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .history-teaser-text {
@@ -1120,7 +1139,7 @@ h1, h2, h3, h4, .font-serif {
 .cta-title {
   font-size: clamp(1.6rem, 2.5vw, 2.2rem);
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .cta-desc {
@@ -1529,6 +1548,7 @@ h1, h2, h3, h4, .font-serif {
    TELA 5: GALERIA DE FOTOS
    ========================================================= */
 .gallery-filter-bar {
+  margin-top: 20px;
   margin-bottom: 32px;
 }
 
@@ -2304,6 +2324,7 @@ h1, h2, h3, h4, .font-serif {
 
 .modal-header {
   margin-bottom: 22px;
+  padding-right: 56px;
 }
 
 .modal-title {
@@ -2472,7 +2493,7 @@ h1, h2, h3, h4, .font-serif {
   }
 
   /* No mobile: esconde menu desktop e botão admin, mostra hambúrguer */
-    .nav-links {
+    .site-header .nav-links {
       display: none;
     }
 
@@ -2496,6 +2517,10 @@ h1, h2, h3, h4, .font-serif {
     grid-template-columns: 1fr;
   }
 
+  .footer-grid > * {
+    width: 100%;
+  }
+
   .footer-brand {
     align-items: center;
     text-align: center;
@@ -2510,15 +2535,35 @@ h1, h2, h3, h4, .font-serif {
   }
 
   .footer-col-title {
+    width: 100%;
     justify-content: center;
+    text-align: center;
+  }
+
+  .footer-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
   }
 
   .footer-address,
   .footer-text-action {
+    width: 100%;
     margin-left: auto;
     margin-right: auto;
     text-align: center;
+  }
+
+  .footer-action-card,
+  .footer-whatsapp-card {
+    width: min(100%, 320px);
+    justify-content: center;
+    text-align: left;
+  }
+
+  .footer-text-action {
+    justify-content: center;
   }
 
   .footer-whatsapp-card,
@@ -2527,6 +2572,19 @@ h1, h2, h3, h4, .font-serif {
     max-width: none;
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .footer-donation-card {
+    text-align: center;
+  }
+
+  .footer-donation-heading {
+    justify-content: center;
+  }
+
+  .footer-pix-box {
+    align-items: center;
+    text-align: center;
   }
 
   .footer-contact-link {
@@ -3173,8 +3231,8 @@ h1, h2, h3, h4, .font-serif {
     max-width: none;
   }
 
-  /* Texto alinhado à esquerda no mobile: justificar cria rios de espaço
-     em telas estreitas e prejudica a leitura de pessoas idosas. */
+  /* Mantém o alinhamento inicial à esquerda; textos longos são justificados
+     pelas regras específicas no fim deste arquivo. */
   .hero-desc,
   .admin-content .page-subtitle,
   .timeline-text,
@@ -4199,7 +4257,7 @@ h1, h2, h3, h4, .font-serif {
 
 
 .testimonials-page {
-  padding: 32px 0 48px;
+  padding: 48px 0 48px;
 }
 
 .history-page,
@@ -4239,10 +4297,15 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .history-intro {
+  max-width: none;
+  margin: 0;
+  text-align: left;
+  padding: 0 0 56px;
+}
+
+.history-intro .page-title,
+.history-intro > p {
   max-width: 860px;
-  margin: 0 auto;
-  text-align: center;
-  padding: 8px 0 56px;
 }
 
 .history-intro .page-title {
@@ -4268,12 +4331,13 @@ h1, h2, h3, h4, .font-serif {
 
 .historia-intro-grid.is-text-only {
   display: block;
-  max-width: 840px;
+  max-width: none;
+  margin: 0;
 }
 
 .historia-intro-grid.is-text-only .historia-intro-copy {
-  max-width: 800px;
-  margin: 0 auto;
+  max-width: 1040px;
+  margin: 0;
   padding: 24px clamp(20px, 4vw, 38px);
   border-left: 4px solid var(--primary);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
@@ -4362,7 +4426,7 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .history-founders-copy .page-title {
-  margin: 14px 0 16px;
+  margin: 14px 0 20px;
   font-size: clamp(1.55rem, 3vw, 2rem);
 }
 
@@ -4386,9 +4450,9 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .history-timeline-header {
-  max-width: 760px;
+  max-width: 1040px;
   margin: 0 auto 42px;
-  text-align: center;
+  text-align: left;
 }
 
 .history-timeline-header .page-title {
@@ -4681,10 +4745,15 @@ h1, h2, h3, h4, .font-serif {
 }
 
 @media (max-width: 768px) {
+  .hero-section {
+    padding-top: 32px;
+  }
+
   .history-page,
   .activities-page,
   .calendar-page,
-  .gallery-page {
+  .gallery-page,
+  .testimonials-page {
     padding-top: 32px;
   }
 }
@@ -5330,7 +5399,7 @@ h1, h2, h3, h4, .font-serif {
     z-index: 10;
   }
  
-  .modal-header { padding-right: 44px; padding-bottom: 12px; }
+  .modal-header { padding-right: 56px; padding-bottom: 12px; }
  
   .modal-title    { font-size: 1.25rem !important; }
   .modal-subtitle { font-size: 0.82rem !important; line-height: 1.4; }
@@ -6097,7 +6166,7 @@ html.font-xlarge {
 }
 
 /* =========================================================
-   MODO DE ALTO CONTRASTE (WCAG AAA - Contraste mínimo 7:1)
+   MODO DE ALTO CONTRASTE
    ========================================================= */
 
 html.high-contrast {
@@ -7412,4 +7481,30 @@ body.has-open-modal {
   .lightbox-overlay .lightbox-caption {
     margin-top: 8px;
   }
+}
+
+/* Textos narrativos e descrições longas: alinhamento uniforme em todas as telas. */
+.page-subtitle,
+.history-teaser-text,
+.cta-desc,
+.timeline-text,
+.activity-desc,
+.sponsor-desc,
+.upcoming-desc,
+.moment-subtitle,
+.day-event-item p,
+.highlight-desc,
+.history-intro > p,
+.history-founders-copy p,
+.history-timeline-card > p,
+.history-timeline-details p,
+.history-timeline-details li,
+.memory-detail-desc,
+.testimonial-text,
+.legal-topic p,
+.legal-topic ul {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }

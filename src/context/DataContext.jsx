@@ -29,8 +29,8 @@ function normalizeBrandInfo(info, current) {
   return {
     ...current,
     ...info,
-    name: info.name || current.name,
-    subtitle: info.subtitle || current.subtitle,
+    name: siteData.brand.name,
+    subtitle: siteData.brand.subtitle,
     mission: hasOutdatedHistory ? siteData.brand.mission : (info.mission || current.mission),
     since: hasOutdatedHistory ? siteData.brand.since : (info.since || current.since),
     email: info.email || '',

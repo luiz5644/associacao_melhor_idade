@@ -15,7 +15,7 @@ export const historyMilestones = [
     year: '2011',
     title: 'Criação da Associação',
     summary: 'Criação e registro da Associação.',
-    details: 'Criação e registro da Associação Qualidade de Vida Projeto Melhor Idade.'
+    details: 'Criação e registro da Associação Qualidade de Vida.'
   },
   {
     year: '2012',
