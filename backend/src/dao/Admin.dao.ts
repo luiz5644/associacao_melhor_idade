@@ -112,8 +112,8 @@ export class AdminDao{
     public async buscarPorEmail(email:string):Promise <Admin|null>{
         try{
             const [rows]: any = await conexao.query(
-            'select * from administradores where email = ?',
-            [email]
+            'select * from administradores where LOWER(TRIM(email)) = LOWER(TRIM(?))',
+            [email.trim()]
         )
         if(rows.length===0){
             return null
