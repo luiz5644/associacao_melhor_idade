@@ -509,6 +509,13 @@ h1, h2, h3, h4, .font-serif {
   color: var(--accent);
 }
 
+/* Link de admin no header: nunca quebra o texto em várias linhas
+   (evita o botão "alto" e fora da viewport com fonte ampliada). */
+.site-header .admin-link-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 /* Mobile Menu Toggle */
 .mobile-menu-btn {
   display: none;
@@ -2107,10 +2114,11 @@ h1, h2, h3, h4, .font-serif {
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  max-width: 100%;
   color: var(--text-footer-muted);
   font-weight: 600;
   text-decoration: none;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .footer-contact-link span {
@@ -2577,7 +2585,7 @@ h1, h2, h3, h4, .font-serif {
 .mobile-nav-content {
   background-color: #FFFFFF;
   width: 75%;
-  max-width: 300px;
+  max-width: min(300px, 100vw);
   height: 100%;
   padding: 22px 18px;
   display: flex;
@@ -2586,6 +2594,32 @@ h1, h2, h3, h4, .font-serif {
   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.18);
   overflow-y: auto;
   animation: drawerIn 0.25s ease;
+}
+
+/* Cabeçalho do drawer: título flexível e botão fechar sempre visível */
+.mobile-nav-header {
+  gap: 12px;
+}
+
+.mobile-nav-header .brand-link {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mobile-nav-header .brand-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-nav-header > button {
+  flex-shrink: 0;
+}
+
+.mobile-nav-content .nav-link-btn {
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* Entrada suave do menu pela direita */
@@ -4258,11 +4292,11 @@ h1, h2, h3, h4, .font-serif {
 /* Grid de duas colunas para introdução com imagem - CLASSE EXCLUSIVA */
 .historia-intro-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  align-items: start;
-  max-width: 1040px;
-  margin: 0 auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  max-width: none;
+  margin: 0;
   text-align: left;
 }
 
@@ -4274,14 +4308,15 @@ h1, h2, h3, h4, .font-serif {
 .historia-intro-grid.is-text-only .historia-intro-copy {
   max-width: 800px;
   margin: 0 auto;
+}
+
+.historia-intro-copy {
+  max-width: 1040px;
+  margin: 0;
   padding: 24px clamp(20px, 4vw, 38px);
   border-left: 4px solid var(--primary);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   background: color-mix(in srgb, var(--primary-light) 55%, #fff);
-}
-
-.historia-intro-copy {
-  padding-top: 8px;
 }
 
 .historia-intro-copy p {
@@ -4643,20 +4678,11 @@ h1, h2, h3, h4, .font-serif {
   .historia-intro-grid {
     grid-template-columns: 1fr;
     gap: 24px;
-    text-align: center;
-  }
-
-  .historia-intro-grid.is-text-only {
     text-align: left;
   }
 
-  .historia-intro-grid.is-text-only .historia-intro-copy {
-    padding: 20px 18px;
-  }
   .historia-intro-copy {
-    text-align: center;
-  }
-  .historia-intro-copy p {
+    padding: 20px 18px;
     text-align: left;
   }
   .historia-intro-figure {
@@ -4665,6 +4691,7 @@ h1, h2, h3, h4, .font-serif {
   .historia-intro-foto {
     max-height: 70vh;
     object-fit: cover;
+    object-position: center 20%;
   }
 
   .history-photo-button img {
@@ -7411,5 +7438,138 @@ body.has-open-modal {
 
   .lightbox-overlay .lightbox-caption {
     margin-top: 8px;
+  }
+}
+
+/* Textos narrativos e descrições longas: alinhamento uniforme em todas as telas. */
+.page-subtitle,
+.history-teaser-text,
+.cta-desc,
+.timeline-text,
+.activity-desc,
+.sponsor-desc,
+.upcoming-desc,
+.moment-subtitle,
+.day-event-item p,
+.highlight-desc,
+.history-intro > p,
+.history-founders-copy p,
+.history-timeline-card > p,
+.history-timeline-details p,
+.history-timeline-details li,
+.memory-detail-desc,
+.testimonial-text,
+.legal-topic p,
+.legal-topic ul {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* E-mails e endereços longos não podem alargar o grid das páginas legais
+   quando a fonte está ampliada (Padrão/Grande/Extragrande). */
+.legal-topic p,
+.legal-topic li {
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   CABEÇALHO — MARCAS FLEXÍVEIS E NAVEGAÇÃO EM LARGURAS CRÍTICAS
+   ========================================================= */
+
+/* No mobile, a marca encolhe (com reticências) para o hambúrguer
+   permanecer sempre dentro da viewport, inclusive com fonte ampliada. */
+@media (max-width: 992px) {
+  /* Só reserva respiro entre marca e hambúrguer quando a fonte está
+     ampliada; no tamanho Padrão o texto continua inteiro como antes. */
+  html.font-large .site-header .container,
+  html.font-xlarge .site-header .container {
+    column-gap: 12px;
+  }
+
+  html.font-large .site-header .brand-link,
+  html.font-xlarge .site-header .brand-link {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  html.font-large .site-header .brand-title,
+  html.font-large .site-header .brand-subtitle,
+  html.font-xlarge .site-header .brand-title,
+  html.font-xlarge .site-header .brand-subtitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+  }
+}
+
+/* Fonte ampliada (Grande/Extragrande) no desktop: o botão do admin fica
+   apenas com o ícone para o cabeçalho caber sem estourar a viewport. */
+@media (min-width: 993px) {
+  html.font-large .site-header .admin-link-btn,
+  html.font-xlarge .site-header .admin-link-btn {
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    padding: 8px;
+  }
+
+  html.font-large .site-header .admin-link-btn span,
+  html.font-xlarge .site-header .admin-link-btn span {
+    display: none;
+  }
+
+  html.font-large .site-header .header-actions,
+  html.font-xlarge .site-header .header-actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+  }
+}
+
+/* Com fonte Extragrande a navegação desktop ainda não cabe até ~1279 px.
+   Nessa faixa, usa o menu hambúrguer em vez dos links. */
+@media (min-width: 993px) and (max-width: 1279px) {
+  html.font-xlarge .site-header .container {
+    gap: 12px;
+  }
+
+  html.font-xlarge .site-header .nav-links {
+    display: none;
+  }
+
+  html.font-xlarge .site-header .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  html.font-xlarge .site-header .brand-link {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  html.font-xlarge .site-header .brand-title,
+  html.font-xlarge .site-header .brand-subtitle {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
