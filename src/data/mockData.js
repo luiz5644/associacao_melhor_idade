@@ -2,14 +2,14 @@
 
 export const siteData = {
   brand: {
-    name: "Qualidade de Vida",
-    subtitle: "ASSOCIAÇÃO COMUNITÁRIA",
+    name: "Associação Qualidade de Vida",
+    subtitle: "DESDE 2011",
     since: 2011,
     email: "",
     address: "",
     phone: "",
     pixKey: "",
-    mission: "Desde 2011, promovemos bem-estar, convivência e valorização da pessoa idosa por meio de atividades culturais e de lazer. Venha nos fazer uma visita!"
+    mission: "A Associação Qualidade de Vida promove, desde 2011, o bem-estar, a convivência e a valorização da pessoa idosa por meio de atividades culturais e de lazer. Venha nos fazer uma visita!"
   },
 
   // 1. TELA INÍCIO
@@ -30,7 +30,7 @@ export const siteData = {
       title: "Nossa Caminhada",
       image: "/imagens/fotoinicio2.png", // Foto da história da associação - fundadora e equipe
       paragraphs: [
-        "Idealizado por Maria Saraiva de Santiago, com o apoio de Arnóbio Santiago de Freitas e de um grupo de idosas, o projeto nasceu para ampliar o bem-estar, a convivência e a valorização da pessoa idosa.",
+        "Idealizado pela Sra. Maria Saraiva de Santiago, com o apoio do Sr. Arnóbio Santiago de Freitas (em memória) e de um grupo de idosas, o projeto nasceu para ampliar o bem-estar, a convivência e a valorização da pessoa idosa.",
         "Desde 2011, a Associação promove atividades culturais e de lazer, como Forró, Quadrilha, Reisado, Coral, eventos comemorativos e viagens."
       ],
       ctaText: "Ler nossa história completa"

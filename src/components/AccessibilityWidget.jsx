@@ -45,6 +45,34 @@ const FONT_LABELS = {
   large: 'Grande',
   xlarge: 'Extragrande',
 };
+const SPEECH_CHUNK_LENGTH = 220;
+
+function splitSpeechText(text) {
+  const remainingText = text.replace(/\s+/g, ' ').trim();
+  const chunks = [];
+  let remaining = remainingText;
+
+  while (remaining.length > SPEECH_CHUNK_LENGTH) {
+    const sentenceBoundary = Math.max(
+      remaining.lastIndexOf('. ', SPEECH_CHUNK_LENGTH),
+      remaining.lastIndexOf('? ', SPEECH_CHUNK_LENGTH),
+      remaining.lastIndexOf('! ', SPEECH_CHUNK_LENGTH),
+      remaining.lastIndexOf('; ', SPEECH_CHUNK_LENGTH),
+    );
+    let splitAt = sentenceBoundary >= SPEECH_CHUNK_LENGTH * 0.55
+      ? sentenceBoundary + 1
+      : remaining.lastIndexOf(' ', SPEECH_CHUNK_LENGTH);
+
+    if (splitAt <= 0) splitAt = remaining.indexOf(' ', SPEECH_CHUNK_LENGTH);
+    if (splitAt <= 0) splitAt = SPEECH_CHUNK_LENGTH;
+
+    chunks.push(remaining.slice(0, splitAt).trim());
+    remaining = remaining.slice(splitAt).trim();
+  }
+
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
 
 function loadPrefs() {
   try {
@@ -73,6 +101,7 @@ export default function AccessibilityWidget() {
   const fabRef = useRef(null);
   const panelRef = useRef(null);
   const titleRef = useRef(null);
+  const speechRunRef = useRef(0);
 
   // Foca o título assim que o painel entra no DOM.
   const focusTitleOnMount = useCallback((node) => {
@@ -104,6 +133,7 @@ export default function AccessibilityWidget() {
   useEffect(() => {
     return () => {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        speechRunRef.current += 1;
         window.speechSynthesis.cancel();
       }
     };
@@ -121,6 +151,7 @@ export default function AccessibilityWidget() {
   const handleStartSpeaking = useCallback(() => {
     if (!speechSupported) return;
 
+    const speechRun = ++speechRunRef.current;
     window.speechSynthesis.cancel();
 
     const selection = window.getSelection()?.toString().trim();
@@ -136,24 +167,48 @@ export default function AccessibilityWidget() {
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(textToRead);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 0.95;
-
+    const chunks = splitSpeechText(textToRead);
     const voices = window.speechSynthesis.getVoices();
     const ptVoice =
       voices.find((voice) => voice.lang === 'pt-BR') ||
       voices.find((voice) => voice.lang.startsWith('pt'));
-    if (ptVoice) utterance.voice = ptVoice;
-
-    utterance.onstart = () => setSpeechState('speaking');
-    utterance.onpause = () => setSpeechState('paused');
-    utterance.onresume = () => setSpeechState('speaking');
-    utterance.onend = () => setSpeechState('idle');
-    utterance.onerror = () => setSpeechState('idle');
 
     setSpeechState('speaking');
-    window.speechSynthesis.speak(utterance);
+
+    let chunkIndex = 0;
+    const speakNextChunk = () => {
+      if (speechRun !== speechRunRef.current) return;
+
+      const chunk = chunks[chunkIndex];
+      chunkIndex += 1;
+      if (!chunk) {
+        setSpeechState('idle');
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(chunk);
+      utterance.lang = 'pt-BR';
+      utterance.rate = 0.95;
+      if (ptVoice) utterance.voice = ptVoice;
+
+      utterance.onstart = () => {
+        if (speechRun === speechRunRef.current) setSpeechState('speaking');
+      };
+      utterance.onpause = () => {
+        if (speechRun === speechRunRef.current) setSpeechState('paused');
+      };
+      utterance.onresume = () => {
+        if (speechRun === speechRunRef.current) setSpeechState('speaking');
+      };
+      utterance.onend = speakNextChunk;
+      utterance.onerror = () => {
+        if (speechRun === speechRunRef.current) setSpeechState('idle');
+      };
+
+      window.speechSynthesis.speak(utterance);
+    };
+
+    speakNextChunk();
   }, [speechSupported]);
 
   const handlePauseResume = useCallback(() => {
@@ -170,6 +225,7 @@ export default function AccessibilityWidget() {
 
   const handleStopSpeaking = useCallback(() => {
     if (!speechSupported) return;
+    speechRunRef.current += 1;
     window.speechSynthesis.cancel();
     setSpeechState('idle');
   }, [speechSupported]);

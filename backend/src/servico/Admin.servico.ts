@@ -13,12 +13,80 @@ export class adminServico {
               auth: {
         user: process.env.SMTP_USER,
         pass: process.env.SMTP_PASS
-    }
+    },
+            connectionTimeout: 15000,
+            greetingTimeout: 15000,
+            socketTimeout: 20000,
         })
     constructor(
         private readonly adminDao: AdminDao,
       
     ) {}
+
+    private get remetenteEmail(): string {
+        return process.env.EMAIL_FROM || process.env.SMTP_USER || "";
+    }
+
+    private async enviarEmail(payload: { to: string; subject: string; text: string; html: string }) {
+        // No Render Free as portas SMTP são bloqueadas; se houver BREVO_API_KEY,
+        // envia por HTTPS (API do Brevo). Caso contrário, mantém o SMTP.
+        if (process.env.BREVO_API_KEY) {
+            await this.enviarViaBrevo(payload);
+            return;
+        }
+
+        await this.transporter.sendMail({
+            from: this.remetenteEmail,
+            to: payload.to,
+            subject: payload.subject,
+            text: payload.text,
+            html: payload.html,
+        });
+    }
+
+    private async enviarViaBrevo(payload: { to: string; subject: string; text: string; html: string }) {
+        const remetente = this.remetenteEmail;
+        if (!remetente) {
+            throw new Error("EMAIL_FROM/SMTP_USER não configurado");
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 20000);
+
+        try {
+            const resposta = await fetch("https://api.brevo.com/v3/smtp/email", {
+                method: "POST",
+                headers: {
+                    "api-key": process.env.BREVO_API_KEY as string,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                body: JSON.stringify({
+                    sender: {
+                        name: process.env.EMAIL_FROM_NAME || "Associação Qualidade de Vida",
+                        email: remetente,
+                    },
+                    to: [{ email: payload.to }],
+                    subject: payload.subject,
+                    textContent: payload.text,
+                    htmlContent: payload.html,
+                }),
+                signal: controller.signal,
+            });
+
+            if (!resposta.ok) {
+                const corpo = await resposta.text().catch(() => "");
+                throw new Error(`Brevo API ${resposta.status}: ${corpo}`);
+            }
+        } catch (erro: any) {
+            if (erro?.name === "AbortError") {
+                throw new Error("Tempo esgotado ao enviar e-mail pelo Brevo");
+            }
+            throw erro;
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
 
     public async salvar(admin: Admin) {
         return await this.adminDao.salvar(admin);
@@ -114,11 +182,10 @@ export class adminServico {
         throw new Error("FRONTEND_PUBLIC_URL/FRONTEND_URL não configurada");
     }
 
-    const link = `${frontendUrl}/redefinir-senha?token=${encodeURIComponent(token)}`;
+    const link = `${frontendUrl}/?redefinir-senha=${encodeURIComponent(token)}`;
 
     // Envia o email de recuperação
-    await this.transporter.sendMail({
-        from: process.env.SMTP_USER,
+    await this.enviarEmail({
         to: email,
         subject: "Recuperação de senha - Associação Qualidade de Vida",
         text: `Você solicitou a recuperação de sua senha.
@@ -150,7 +217,7 @@ Este link expira em 15 minutos. Se você não solicitou a recuperação, ignore 
 
     public async redefinirSenha(token:string, novaSenha: string){
         if(!novaSenha || novaSenha.length<6){
-            throw new Error("A senha precisa ter no minimo 6 caracteres")
+            throw new Error("A senha precisa ter no mínimo 6 caracteres")
         }
         const tokenHash = createHash("sha256")
         .update(token)
@@ -158,11 +225,11 @@ Este link expira em 15 minutos. Se você não solicitou a recuperação, ignore 
 
         const registro = await this.adminDao.buscarTokenRecuperacao(tokenHash)
         if(!registro){
-            throw new Error("Token invalido ou utilizado")
+            throw new Error("O link de recuperação expirou ou já foi utilizado. Solicite uma nova recuperação.")
         }
         const admin = await this.adminDao.buscarPorId(registro.usuario_id)
         if(!admin){
-            throw new Error("Admin não encontrado")
+            throw new Error("Conta não encontrada para este link de recuperação.")
         }
 
         const senhaHash = await bcrypt.hash(novaSenha,10)
@@ -176,8 +243,23 @@ Este link expira em 15 minutos. Se você não solicitou a recuperação, ignore 
 
     }
     public async testarEmail() {
-    await this.transporter.verify();
+    if (process.env.BREVO_API_KEY) {
+        const resposta = await fetch("https://api.brevo.com/v3/account", {
+            headers: {
+                "api-key": process.env.BREVO_API_KEY,
+                "Accept": "application/json",
+            },
+        });
 
+        if (!resposta.ok) {
+            const corpo = await resposta.text().catch(() => "");
+            throw new Error(`Brevo API ${resposta.status}: ${corpo}`);
+        }
+
+        return "Conexão com a API do Brevo estabelecida com sucesso";
+    }
+
+    await this.transporter.verify();
     return "Conexão SMTP estabelecida com sucesso";
 }
 }

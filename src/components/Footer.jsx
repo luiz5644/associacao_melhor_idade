@@ -69,7 +69,7 @@ export default function Footer({ onNavigatePage }) {
             <div className="footer-brand-header">
               <img
                 src="/imagens/logo.png"
-                alt="Qualidade de Vida – Associação Comunitária"
+                alt="Logo da Associação Qualidade de Vida"
                 className="brand-badge"
                 width="48"
                 height="48"
@@ -155,13 +155,13 @@ export default function Footer({ onNavigatePage }) {
             <h3 id="footer-donation-title">Doe e transforme vidas</h3>
             <p>Sua contribuição apoia atividades, encontros e ações da Associação.</p>
             <div className="footer-pix-box">
-              <span className="footer-pix-label">Chave PIX</span>
+              <span className="footer-pix-label">Chave PIX (CNPJ)</span>
               <strong>{brandInfo.pixKey || 'Chave PIX ainda não cadastrada'}</strong>
               <small>Confira os dados do destinatário no seu banco antes de transferir.</small>
             </div>
             <button className="footer-pix-button" type="button" onClick={handleCopyPix} disabled={!brandInfo.pixKey}>
               {pixCopied ? <Check size={16} /> : <Copy size={16} />}
-              {pixCopied ? 'Chave copiada' : 'Copiar chave PIX'}
+              {pixCopied ? 'Chave copiada' : 'Copiar chave PIX (CNPJ)'}
             </button>
           </section>
         </div>

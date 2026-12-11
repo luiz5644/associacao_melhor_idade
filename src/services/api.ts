@@ -1,5 +1,12 @@
 // API Service Layer - Frontend Integration with Backend
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
+// Em produção (Vercel) usa o backend no Render; em desenvolvimento usa localhost.
+// Se VITE_API_URL estiver definida, ela tem prioridade.
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://associacao-melhor-idade.onrender.com'
+    : 'http://localhost:3000')
+).trim().replace(/\/+$/, '');
 
 function apiUrl(endpoint: string): string {
   if (!API_BASE) throw new ApiError(0, 'Configure VITE_API_URL para conectar ao backend.');
@@ -53,12 +60,14 @@ async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: nu
   }
 }
 
-async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem('admin_token');
+type FetchApiOptions = RequestInit & { timeoutMs?: number };
 
+async function fetchApi<T>(endpoint: string, options: FetchApiOptions = {}): Promise<T> {
+  const token = localStorage.getItem('admin_token');
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, ...fetchOptions } = options;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string> || {}),
+    ...(fetchOptions.headers as Record<string, string> || {}),
   };
 
   if (token) {
@@ -69,7 +78,7 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     try {
-      const response = await fetchWithTimeout(apiUrl(endpoint), { ...options, headers }, DEFAULT_TIMEOUT_MS);
+      const response = await fetchWithTimeout(apiUrl(endpoint), { ...fetchOptions, headers }, timeoutMs);
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
@@ -193,6 +202,22 @@ export const adminApi = {
   delete: async (id: number): Promise<{ message: string }> => {
     return fetchApi(`/admin/${id}`, {
       method: 'DELETE',
+    });
+  },
+
+  solicitarRecuperacaoSenha: async (email: string): Promise<{ message: string }> => {
+    return fetchApi('/admin/recuperar-senha', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+      timeoutMs: 30000,
+    });
+  },
+
+  redefinirSenha: async (token: string, novaSenha: string): Promise<{ message: string }> => {
+    return fetchApi('/admin/redefinir-senha', {
+      method: 'POST',
+      body: JSON.stringify({ token, novaSenha }),
+      timeoutMs: 30000,
     });
   },
 };

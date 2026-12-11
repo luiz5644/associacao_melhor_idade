@@ -48,6 +48,12 @@ function getInitialUrlState() {
     const calendarDate = params.get('data');
     const legalPage = params.get('pagina');
 
+    // Link de redefinição de senha: ?redefinir-senha=TOKEN ou /redefinir-senha?token=TOKEN
+    const isResetPath = window.location.pathname.replace(/\/+$/, '') === '/redefinir-senha';
+    if (params.get('redefinir-senha') || (isResetPath && params.get('token'))) {
+      return { page: 'admin', calendarDate: null };
+    }
+
     if (legalPage === 'termos') return { page: 'terms', calendarDate: null };
     if (legalPage === 'privacidade') return { page: 'privacy', calendarDate: null };
 

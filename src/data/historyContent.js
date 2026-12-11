@@ -8,14 +8,17 @@ export const historyHighlights = [
 // Informe o caminho da foto para exibi-la ao lado do texto de criação.
 export const foundingPhoto = null;
 
-export const historyIntroImage = null;
+export const historyIntroImage = {
+  src: '/imagens/mariaeArn%C3%B3bio.jpeg',
+  alt: 'Sra. Maria Saraiva de Santiago e Sr. Arnóbio Santiago de Freitas sorrindo lado a lado',
+};
 
 export const historyMilestones = [
   {
     year: '2011',
     title: 'Criação da Associação',
     summary: 'Criação e registro da Associação.',
-    details: 'Criação e registro da Associação Qualidade de Vida Projeto Melhor Idade.'
+    details: 'Criação e registro da Associação Qualidade de Vida.'
   },
   {
     year: '2012',
