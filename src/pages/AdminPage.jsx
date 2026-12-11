@@ -2298,7 +2298,7 @@ function TabAdmins({ onNavigateToCreate }) {
       <div style={{ background: backendConnected ? '#F0FDF4' : '#FEF3C7', border: `1px solid ${backendConnected ? '#BBF7D0' : '#FDE68A'}`, borderRadius: 12, padding: '12px 16px', marginBottom: 24, display:'flex', alignItems:'center', gap:10 }}>
         <span style={{ fontSize:'1.1rem' }}>{backendConnected ? '🟢' : '🟠'}</span>
         <div style={{ fontSize:'0.85rem', color: backendConnected ? '#166534' : '#92400E' }}>
-          <strong>{backendConnected ? 'Backend Conectado' : 'Atenção: Backend Offline'}</strong> — {backendConnected ? 'Contas de administrador são validadas com token JWT e senhas criptografadas no MySQL.' : 'Inicie o servidor backend (porta 3000) e o MySQL para gerenciar e autenticar administradores reais.'}
+          <strong>{backendConnected ? 'Backend Conectado' : 'Atenção: Backend Offline'}</strong> — {backendConnected ? 'Contas de administrador são validadas com token JWT e senhas criptografadas no MySQL.' : 'Inicie o servidor backend e o MySQL para gerenciar e autenticar administradores reais.'}
         </div>
       </div>
 
@@ -2858,7 +2858,7 @@ export default function AdminPage({ onClose }) {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <span style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: backendConnected ? '#10B981' : '#F59E0B' }} />
-              <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{backendConnected ? 'Backend Conectado (Porta 3000)' : 'Backend Offline'}</span>
+              <span style={{ minWidth: 0, overflowWrap: 'break-word' }}>{backendConnected ? 'Backend Conectado' : 'Backend Offline'}</span>
             </div>
             <button
               onClick={() => checkBackendConnection(false)}
@@ -2901,7 +2901,7 @@ export default function AdminPage({ onClose }) {
 
             {(!backendConnected || backendLoading) && (
               <p style={{ fontSize: '0.82rem', color: 'var(--text-subtle)', marginBottom: 16, background: '#F7F9FB', padding: '10px 14px', borderRadius: 8 }}>
-                💡 O painel precisa do backend conectado na porta 3000 para autenticar e salvar os dados.
+                💡 O painel precisa do backend conectado{import.meta.env.PROD ? '' : ' na porta 3000'} para autenticar e salvar os dados.
               </p>
             )}
 
@@ -2946,7 +2946,7 @@ export default function AdminPage({ onClose }) {
                     {backendLoading ? 'Verificando sistema...' : backendConnected ? 'Sistema online' : 'Sistema offline'}
                   </span>
                   {!backendLoading && !backendConnected && (
-                    <span className="admin-system-detail">Backend na porta 3000</span>
+                    <span className="admin-system-detail">Verifique a conexão do servidor</span>
                   )}
                   <button
                     type="button"

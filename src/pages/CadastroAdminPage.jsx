@@ -177,7 +177,7 @@ export default function CadastroAdminPage({ onVoltar }) {
       }}>
         <span style={{ fontSize: '1.1rem' }}>{backendConnected ? '🟢' : '🟠'}</span>
         <div style={{ fontSize: '0.85rem', color: backendConnected ? '#166534' : '#92400E' }}>
-          <strong>{backendConnected ? 'Backend Conectado' : 'Atenção: Backend Offline'}</strong> — {backendConnected ? 'Contas de administrador são validadas com token JWT e senhas criptografadas no MySQL.' : 'Inicie o servidor backend (porta 3000) e o MySQL para cadastrar novos administradores.'}
+          <strong>{backendConnected ? 'Backend Conectado' : 'Atenção: Backend Offline'}</strong> — {backendConnected ? 'Contas de administrador são validadas com token JWT e senhas criptografadas no MySQL.' : 'Inicie o servidor backend e o MySQL para cadastrar novos administradores.'}
         </div>
       </div>
 
