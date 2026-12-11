@@ -27,46 +27,90 @@ export function unpackList<T = any>(list: any): T[] {
   return list.map(unpackProps<T>);
 }
 
+// Timeouts e retry para contornar o "cold start" do Render (plano free):
+// o serviço dorme após inatividade e a primeira requisição pode levar ~60s.
+const DEFAULT_TIMEOUT_MS = 60000;
+const UPLOAD_TIMEOUT_MS = 180000;
+const MAX_RETRIES = 1;
+
+// Evento global para a UI avisar que o servidor está "acordando".
+function notifyBackendStatus(status: 'acordando' | 'acordado') {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('backend-status', { detail: status }));
+}
+
+function isRetryableError(error: unknown): boolean {
+  return (error instanceof DOMException && error.name === 'AbortError') || error instanceof TypeError;
+}
+
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('admin_token');
-  
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> || {}),
   };
-  
+
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(apiUrl(endpoint), {
-    ...options,
-    headers,
-  });
+  let lastError: unknown;
 
-  const data = await response.json().catch(() => ({}));
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    try {
+      const response = await fetchWithTimeout(apiUrl(endpoint), { ...options, headers }, DEFAULT_TIMEOUT_MS);
+      const data = await response.json().catch(() => ({}));
 
-  if (!response.ok) {
-    if (response.status === 401 && endpoint !== '/admin/login') {
-      if (localStorage.getItem('admin_token')) {
-        localStorage.removeItem('admin_token');
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('admin-sessao-expirada'));
+      if (!response.ok) {
+        if (response.status === 401 && endpoint !== '/admin/login') {
+          if (localStorage.getItem('admin_token')) {
+            localStorage.removeItem('admin_token');
+            if (typeof window !== 'undefined') {
+              window.dispatchEvent(new Event('admin-sessao-expirada'));
+            }
+          }
         }
-      }
-    }
 
-    let errorMsg = data.message;
-    if (!errorMsg && Array.isArray(data)) {
-      errorMsg = data
-        .map((e: any) => Object.values(e.constraints || {}).join(', '))
-        .filter(Boolean)
-        .join('; ');
+        let errorMsg = data.message;
+        if (!errorMsg && Array.isArray(data)) {
+          errorMsg = data
+            .map((e: any) => Object.values(e.constraints || {}).join(', '))
+            .filter(Boolean)
+            .join('; ');
+        }
+        throw new ApiError(response.status, errorMsg || 'Erro na requisição', data);
+      }
+
+      if (attempt > 0) notifyBackendStatus('acordado');
+      return data;
+    } catch (error) {
+      lastError = error;
+      // Erros HTTP (ApiError) não devem ser repetidos.
+      if (error instanceof ApiError) throw error;
+
+      if (isRetryableError(error) && attempt < MAX_RETRIES) {
+        notifyBackendStatus('acordando');
+        continue;
+      }
+      break;
     }
-    throw new ApiError(response.status, errorMsg || 'Erro na requisição', data);
   }
 
-  return data;
+  if (isRetryableError(lastError)) {
+    throw new ApiError(0, 'O servidor está iniciando. Aguarde alguns segundos e tente novamente.', lastError);
+  }
+  throw lastError;
 }
 
 // ============================================
@@ -74,17 +118,17 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
 // ============================================
 export async function checkBackendHealth(): Promise<boolean> {
   if (!API_BASE) return false;
+  const slowTimer = typeof window !== 'undefined'
+    ? setTimeout(() => notifyBackendStatus('acordando'), 6000)
+    : undefined;
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(apiUrl('/health'), {
-      method: 'GET',
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+    const res = await fetchWithTimeout(apiUrl('/health'), { method: 'GET' }, DEFAULT_TIMEOUT_MS);
+    notifyBackendStatus('acordado');
     return res.ok;
   } catch {
     return false;
+  } finally {
+    if (slowTimer) clearTimeout(slowTimer);
   }
 }
 
@@ -278,14 +322,22 @@ export const uploadApi = {
     const formData = new FormData();
     formData.append('imagem', file);
     const token = localStorage.getItem('admin_token');
-    const response = await fetch(apiUrl('/upload'), {
-      method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      body: formData,
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new ApiError(response.status, data.message || 'Erro ao enviar imagem.', data);
-    return data.url;
+    try {
+      const response = await fetchWithTimeout(apiUrl('/upload'), {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      }, UPLOAD_TIMEOUT_MS);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new ApiError(response.status, data.message || 'Erro ao enviar imagem.', data);
+      return data.url;
+    } catch (error) {
+      if (error instanceof ApiError) throw error;
+      if (isRetryableError(error)) {
+        throw new ApiError(0, 'O servidor está iniciando. Aguarde alguns segundos e tente novamente.', error);
+      }
+      throw error;
+    }
   },
 };
 
