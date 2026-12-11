@@ -86,6 +86,19 @@ export function DataProvider({ children }) {
     setTimeout(() => setToast(null), 4000);
   }, []);
 
+  // Avisa o usuário quando o backend (Render free) está "acordando" após dormir.
+  useEffect(() => {
+    const handleBackendStatus = (event) => {
+      if (event.detail === 'acordando') {
+        showToast('Acordando o servidor... isso pode levar até 1 minuto.', 'info');
+      } else if (event.detail === 'acordado') {
+        showToast('Servidor conectado!', 'success');
+      }
+    };
+    window.addEventListener('backend-status', handleBackendStatus);
+    return () => window.removeEventListener('backend-status', handleBackendStatus);
+  }, [showToast]);
+
   // Limpa os exemplos de galeria salvos por versões anteriores.
   useEffect(() => {
     localStorage.removeItem('ami_gallery_items_v1');
@@ -277,7 +290,7 @@ export function DataProvider({ children }) {
         }
 
         if (!silent) {
-          showToast('Conectado com sucesso ao backend (porta 3000)!', 'success');
+          showToast('Conectado ao servidor com sucesso!', 'success');
         }
       } else {
         setGalleryItems([]);
