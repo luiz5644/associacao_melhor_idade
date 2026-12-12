@@ -4791,11 +4791,6 @@ h1, h2, h3, h4, .font-serif {
   line-height: 1.6;
   color: var(--text-body);
   font-style: italic;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 6;   /* limita a ~6 linhas para não estourar */
-  -webkit-box-orient: vertical;
 }
 
 .testimonial-author {
@@ -4869,7 +4864,6 @@ h1, h2, h3, h4, .font-serif {
 
   .testimonial-text {
     font-size: 1rem;
-    -webkit-line-clamp: 5;
   }
 }
 
