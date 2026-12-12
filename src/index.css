@@ -3788,6 +3788,9 @@ h1, h2, h3, h4, .font-serif {
   max-height: 90vh;
   display: grid;
   grid-template-columns: 1fr 320px;
+  /* A linha precisa poder encolher; sem isso o conteúdo interno estoura
+     o max-height e o overflow:hidden corta miniaturas/botão Fechar. */
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   box-shadow: 0 24px 80px rgba(0,0,0,0.55);
   position: relative;
@@ -3828,6 +3831,7 @@ h1, h2, h3, h4, .font-serif {
   flex-direction: column;
   background: #0A1C44;
   overflow: hidden;
+  min-height: 0;
 }
 
 .memory-main-photo {
@@ -3846,7 +3850,7 @@ h1, h2, h3, h4, .font-serif {
   height: 100%;
   object-fit: contain;
   display: block;
-  max-height: 500px;
+  max-height: 100%;
   animation: photoFadeIn 0.25s ease;
 }
 
@@ -3972,6 +3976,7 @@ h1, h2, h3, h4, .font-serif {
   justify-content: space-between;
   background: #fff;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .memory-detail-title {
@@ -4014,6 +4019,11 @@ h1, h2, h3, h4, .font-serif {
 
 .memory-close-btn {
   align-self: flex-start;
+  /* Mantém o botão visível mesmo quando o painel de informações rola. */
+  position: sticky;
+  bottom: 0;
+  margin-top: 12px;
+  z-index: 2;
 }
 
 /* ─── Responsividade do Modal de Detalhes ─────────────────── */
@@ -4023,6 +4033,13 @@ h1, h2, h3, h4, .font-serif {
     grid-template-rows: auto auto;
     max-height: 95vh;
     border-radius: 16px;
+    /* No empilhamento vertical, rola o cartão inteiro em vez de cortar. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .memory-info-panel {
+    overflow: visible;
   }
 
   .memory-main-photo {
